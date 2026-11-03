@@ -80,24 +80,47 @@ print("Aeronaves sin operador asignado:", aeronaves_con_operador['operador'].isn
 
 #F3. Función total Escribir una función que clasifique la velocidad en tres categorías y demostrar con los datos que no deja ninguna fila sin clasificar
 import pandas as pd
+import numpy as np
+
+# 1. Cargamos el DataFrame
 df = pd.read_csv("ud1/datos/avistamientos.csv", dtype={"velocity": "float64"})
+
+# 2. Función corregida
 def clasificar_velocidad(valor):
+    # PASO 1: Comprobar si es nulo ANTES de convertir. pd.isna() detecta NaN y None.
+    if pd.isna(valor):
+        return "Sin datos"
+    
+    # PASO 2: Si hay dato, lo convertimos a float
     valor = float(valor)
+    
+    # PASO 3: Clasificamos
     if valor < 100:
         return "Velocidad baja"
     elif valor < 200:
         return "Velocidad media"
-    elif valor is None:
-        return "Sin datos"
     else:
         return "Velocidad alta"
-    
 
-
-print("----------------------------EJERCICIO 1 APARTADO F3----------------------------------")
-
+# 3. Aplicamos la función a cada fila
 df["clase_velocidad"] = [clasificar_velocidad(v) for v in df["velocity"]]
+
+# 4. Mostramos los resultados
+print("--- CONTEO DE VELOCIDADES ---")
 print(df["clase_velocidad"].value_counts())
+
+# 5. Demostración de que la función es TOTAL
+print("\n--- DEMOSTRACIÓN DE FUNCIÓN TOTAL ---")
+total_filas = len(df)
+suma_clasificados = df["clase_velocidad"].value_counts().sum()
+
+print(f"Total de filas en el archivo: {total_filas}")
+print(f"Total de filas clasificadas:  {suma_clasificados}")
+
+if total_filas == suma_clasificados:
+    print("✅ ¡Éxito! La función es total. Todas las filas tienen una categoría.")
+else:
+    print("❌ Error: Hay filas sin clasificar.")
 
 
 # F4. Clave e inyectividad Comprobar si icao24 junto con time_position identifica cada fila, y encontrar las filas que lo impiden
